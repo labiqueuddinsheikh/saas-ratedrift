@@ -1,0 +1,38 @@
+# RateDrift — Render Blueprint (1-Click Docker Web Service)
+# Connect an external MySQL 8.0+ / MariaDB 10.4+ database (e.g. PlanetScale, Aiven, Railway, TiDB Cloud).
+# NO_KEY_REQUIRED: All FX & VAT data feeds (Frankfurter, ECB XML, VATComply, CNB, fawazahmed0, EC VIES) are free and public.
+
+services:
+  - type: web
+    name: ratedrift
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health.php
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: RateDrift
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: SESSION_NAME
+        value: ratedrift_sid
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_CHARSET
+        value: utf8mb4
+      - key: AUTO_MIGRATE
+        value: "true"

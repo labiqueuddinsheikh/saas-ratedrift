@@ -1,0 +1,21 @@
+# Local environment secrets and installer lock
+.env
+.env.local
+.env.*.local
+config/installed.lock
+
+# Runtime logs and temp files
+*.log
+*.tmp.*
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Dependency directories (if ever added)
+vendor/
+node_modules/
+
+# Keep documentation, screenshots, and demo video tracked
+!_docs/
+!_docs/**

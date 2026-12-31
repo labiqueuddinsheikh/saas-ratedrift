@@ -1,0 +1,41 @@
+# RateDrift — Root Apache / cPanel Protection
+# Blocks direct web access to private directories, secrets, and configs,
+# and routes requests cleanly to public/ when DocumentRoot points to project root.
+
+Options -Indexes
+ServerSignature Off
+
+# Defense-in-depth file denial (works even if mod_rewrite is disabled)
+<FilesMatch "(^\.|\.(sql|lock|log|ini|sh|bak|swp|yml|yaml)$|^router\.php$|^Dockerfile|^docker-compose|^render\.yaml$|^railway\.json$|^composer\.(json|lock)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pass Authorization header through to PHP
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Block dotfiles and hidden directories (allow ACME .well-known for TLS certs)
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Block direct web access to internal directories
+    RewriteRule ^(_docs|config|database|src|templates)(/|$) - [F,L,NC]
+
+    # Block sensitive root files and packaging manifests
+    RewriteRule ^(router\.php|Dockerfile(\..*)?|docker-compose(\..*)?\.ya?ml|docker-entrypoint\.sh|render\.yaml|railway\.json|composer\.(json|lock)|package(-lock)?\.json)$ - [F,L,NC]
+
+    # Block sensitive extensions anywhere
+    RewriteRule \.(sql|lock|log|ini|sh|bak|swp)$ - [F,L,NC]
+
+    # Forward all other requests to public/ when hosted with root DocumentRoot
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

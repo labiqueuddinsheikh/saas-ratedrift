@@ -1,0 +1,45 @@
+# RateDrift — Public Web Root Apache / cPanel Configuration
+
+Options -Indexes -MultiViews
+ServerSignature Off
+
+# Baseline security headers (Content-Security-Policy is emitted dynamically by PHP)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Block dotfiles (except .well-known) and sensitive extensions
+<FilesMatch "(^\.(?!well-known)|\.env|\.(sql|lock|log|ini|sh|bak|swp)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pass Authorization header through cleanly
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Block dotfiles and hidden paths (allow .well-known for TLS certificates)
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Block sensitive extensions
+    RewriteRule \.(sql|lock|log|ini|sh|bak|swp|env)$ - [F,L,NC]
+
+    # Serve existing files (including /install.php, /health.php, and /assets/*) directly
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Clean URL front-controller routing
+    RewriteRule ^ index.php [L]
+</IfModule>

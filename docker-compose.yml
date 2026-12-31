@@ -1,0 +1,55 @@
+# RateDrift — Local / Self-Hosted Docker Compose Stack
+# Starts PHP 8.2 + Apache (app) and MySQL 8.0 (db) with automatic schema import.
+# NOTE: Replace the example local defaults below via a .env file before production use.
+# NO_KEY_REQUIRED: All FX and VAT external data APIs are free and require zero API keys.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_NAME: "${APP_NAME:-RateDrift}"
+      APP_ENV: "${APP_ENV:-production}"
+      APP_DEBUG: "${APP_DEBUG:-false}"
+      APP_URL: "${APP_URL:-http://127.0.0.1:8080}"
+      APP_KEY: "${APP_KEY:-replace-with-64-char-hex-key-in-production}"
+      SESSION_NAME: "${SESSION_NAME:-ratedrift_sid}"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: "${DB_NAME:-ratedrift}"
+      DB_USER: "${DB_USER:-ratedrift}"
+      DB_PASS: "${DB_PASS:-ratedrift_local_example_pass}"
+      DB_CHARSET: "utf8mb4"
+      AUTO_MIGRATE: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+      - "--default-time-zone=+00:00"
+    environment:
+      MYSQL_DATABASE: "${DB_NAME:-ratedrift}"
+      MYSQL_USER: "${DB_USER:-ratedrift}"
+      MYSQL_PASSWORD: "${DB_PASS:-ratedrift_local_example_pass}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-root_local_example_pass}"
+    volumes:
+      - ratedrift_mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  ratedrift_mysql_data:

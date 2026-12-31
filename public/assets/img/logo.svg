@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="52" viewBox="0 0 164 52" fill="none" role="img" aria-label="RateDrift">
+  <title>RateDrift</title>
+  <!-- Archival ivory lockup plate so emblem and wordmark stay legible on light and dark standalone viewers -->
+  <!-- Nested radius rule: outer rx=16 (rounded-2xl), inset gap=8px (Spacing-75) -> badge rx=8 (rounded-lg) -->
+  <rect x="0.5" y="0.5" width="163" height="51" rx="16" fill="#FAFAF6" stroke="#DEDED5" stroke-width="1"/>
+
+  <!-- Sovereign deep pine emblem plate (36x36, 8px inset) -->
+  <g transform="translate(8, 8)">
+    <rect width="36" height="36" rx="8" fill="#164E3B"/>
+
+    <!-- Vertical drifting audit ticks pinned between the two cubic curves -->
+    <line x1="12.5" y1="19.29" x2="12.5" y2="24.06" stroke="#FAFAF6" stroke-opacity="0.42" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="18" y1="14.25" x2="18" y2="21.06" stroke="#FAFAF6" stroke-opacity="0.62" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="23.5" y1="11.25" x2="23.5" y2="19.04" stroke="#E5BC63" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Primary curve: official central bank baseline rate (ivory) -->
+    <path d="M7 22C13.5 22 16.5 10.5 28.5 10.5" stroke="#FAFAF6" stroke-width="2.15" stroke-linecap="round"/>
+
+    <!-- Secondary curve: settled payout rate drifting apart (burnished brass light) -->
+    <path d="M7 25.5C14 25.5 17.5 18.5 28.5 18.5" stroke="#E5BC63" stroke-width="1.95" stroke-linecap="round"/>
+
+    <!-- Terminal caliper nodes marking the exact measured rate endpoints -->
+    <circle cx="28.5" cy="10.5" r="1.9" fill="#FAFAF6"/>
+    <circle cx="28.5" cy="18.5" r="1.9" fill="#E5BC63"/>
+  </g>
+
+  <!-- Wordmark (12px gap from emblem: 8 + 36 + 12 = 56) -->
+  <text x="56" y="33.5" font-family="Manrope, 'Avenir Next', 'Segoe UI', system-ui, sans-serif" font-size="21" letter-spacing="-0.45">
+    <tspan font-weight="700" fill="#121E19">Rate</tspan><tspan font-weight="500" fill="#164E3B">Drift</tspan>
+  </text>
+</svg>

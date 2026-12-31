@@ -1,0 +1,14 @@
+# Exclude local secrets, runtime state, VCS metadata, and media artifacts from Docker builds
+.env
+.env.*
+!.env.example
+config/installed.lock
+.git
+.gitignore
+*.log
+.DS_Store
+Thumbs.db
+vendor/
+node_modules/
+_docs/demo/
+_docs/screenshots/
